@@ -19,6 +19,7 @@ namespace DriverDispatch.Benchmarks
 
         private BruteForceDriverMap _brute;
         private HeapDriverMap _heap;
+        private RingDriverMap _ring;
         private int _queryX;
         private int _queryY;
 
@@ -32,11 +33,13 @@ namespace DriverDispatch.Benchmarks
 
             _brute = new BruteForceDriverMap(side, side, metric);
             _heap = new HeapDriverMap(side, side, metric);
+            _ring = new RingDriverMap(side, side, metric);
 
             foreach (Driver d in drivers)
             {
                 _brute.AddDriver(d.Id, d.X, d.Y);
                 _heap.AddDriver(d.Id, d.X, d.Y);
+                _ring.AddDriver(d.Id, d.X, d.Y);
             }
 
             _queryX = side / 2;
@@ -53,6 +56,12 @@ namespace DriverDispatch.Benchmarks
         public IReadOnlyList<NearestDriver> Heap()
         {
             return _heap.FindNearest(_queryX, _queryY, K);
+        }
+
+        [Benchmark]
+        public IReadOnlyList<NearestDriver> Rings()
+        {
+            return _ring.FindNearest(_queryX, _queryY, K);
         }
     }
 }
