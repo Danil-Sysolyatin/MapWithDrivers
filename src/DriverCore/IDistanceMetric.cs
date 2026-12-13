@@ -6,7 +6,7 @@ using System.Threading.Tasks;
 
 namespace DriverCore
 {
-    internal interface IDistanceMetric
+    public interface IDistanceMetric
     {
         string Name { get; }
 
