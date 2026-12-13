@@ -177,5 +177,43 @@ namespace DriverCore.Tests
                 }
             }
         }
+
+
+
+
+        private static IDriverMap CreateRingMap(IDistanceMetric metric)
+        {
+            var map = new RingDriverMap(MapWidth, MapHeight, metric);
+
+            map.AddDriver(1, 1, 6);
+            map.AddDriver(2, 2, 2);
+            map.AddDriver(3, 3, 5);
+            map.AddDriver(4, 5, 1);
+            map.AddDriver(5, 6, 6);
+            map.AddDriver(6, 7, 3);
+            map.AddDriver(7, 0, 0);
+
+            return map;
+        }
+
+        [Test]
+        public void Ring_MatchesBruteForce_Manhattan()
+        {
+            var points = new[] { (X: 4, Y: 4), (X: 1, Y: 6), (X: 0, Y: 0), (X: 7, Y: 7) };
+            var counts = new[] { 5, 3, 1 };
+
+            foreach (var point in points)
+                foreach (int count in counts)
+                {
+                    IDriverMap brute = CreateBruteMap(new ManhattanDistance());
+                    IDriverMap ring = CreateRingMap(new ManhattanDistance());
+
+                    int[] expected = brute.FindNearest(point.X, point.Y, count).Select(d => d.Id).ToArray();
+                    int[] actual = ring.FindNearest(point.X, point.Y, count).Select(d => d.Id).ToArray();
+
+                    CollectionAssert.AreEqual(expected, actual,
+                        $"расхождение: точка ({point.X};{point.Y}), count={count}");
+                }
+        }
     }
 }
