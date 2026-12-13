@@ -1,10 +1,4 @@
-﻿namespace DriverDispatch.Benchmarks
-{
-    internal class Program
-    {
-        static void Main(string[] args)
-        {
-            Console.WriteLine("Hello, World!");
-        }
-    }
-}
+﻿using BenchmarkDotNet.Running;
+using DriverDispatch.Benchmarks;
+
+BenchmarkRunner.Run<SearchBenchmarks>();

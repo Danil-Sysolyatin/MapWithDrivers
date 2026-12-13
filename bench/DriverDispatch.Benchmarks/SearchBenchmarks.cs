@@ -9,7 +9,7 @@ using DriverCore;
 namespace DriverDispatch.Benchmarks
 {
     [MemoryDiagnoser]
-    internal class SearchBenchmarks
+    public class SearchBenchmarks
     {
         [Params(500, 50000)]
         public int DriverCount;
