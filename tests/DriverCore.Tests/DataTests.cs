@@ -15,7 +15,8 @@ namespace DriverCore.Tests
         private const int OrderX = 4;
         private const int OrderY = 4;
 
-        private static IDriverMap CreateMap(IDistanceMetric metric)
+        //Brute Forse 
+        private static IDriverMap CreateBruteMap(IDistanceMetric metric)
         {
             var map = new BruteForceDriverMap(MapWidth, MapHeight, metric);
 
@@ -33,7 +34,7 @@ namespace DriverCore.Tests
         [Test]
         public void FindNearest_Menhattan_ReturnsTop5()
         {
-            IDriverMap map = CreateMap(new ManhattanDistance());
+            IDriverMap map = CreateBruteMap(new ManhattanDistance());
 
             var result = map.FindNearest(OrderX, OrderY, 5);
 
@@ -44,7 +45,7 @@ namespace DriverCore.Tests
         [Test]
         public void FindNearest_Euclidean_ReturnsTop5()
         {
-            IDriverMap map = CreateMap(new EuclideanDistance());
+            IDriverMap map = CreateBruteMap(new EuclideanDistance());
 
             var result = map.FindNearest(OrderX, OrderY, 5);
 
@@ -55,7 +56,7 @@ namespace DriverCore.Tests
         [Test]
         public void FindNearest_WhenFewerDriversThanCount_ReturnsALll()
         {
-            IDriverMap map = CreateMap(new ManhattanDistance());
+            IDriverMap map = CreateBruteMap(new ManhattanDistance());
 
             map.Clear();
             map.AddDriver(1, 1, 1);
@@ -70,7 +71,7 @@ namespace DriverCore.Tests
         [Test]
         public void FindNearest_WhenMapIsEmpty_ReturnsEmpty() 
         {
-            IDriverMap map = CreateMap(new ManhattanDistance());
+            IDriverMap map = CreateBruteMap(new ManhattanDistance());
             map.Clear();
 
             var result = map.FindNearest(OrderX, OrderY, 5);
@@ -81,7 +82,7 @@ namespace DriverCore.Tests
         [Test]
         public void AddDriver_WhenCellOccupied_ReturnsFalse() 
         {
-            IDriverMap map = CreateMap(new EuclideanDistance());
+            IDriverMap map = CreateBruteMap(new EuclideanDistance());
 
             map.Clear();
             bool first = map.AddDriver(1, 1, 1);
@@ -96,7 +97,7 @@ namespace DriverCore.Tests
         [Test]
         public void FindNearest_Manhattan_AsymmetricOrder_ReturnsTop5() 
         {
-            IDriverMap map = CreateMap(new ManhattanDistance());
+            IDriverMap map = CreateBruteMap(new ManhattanDistance());
 
             var result = map.FindNearest(1, 6, 5);
 
@@ -107,7 +108,7 @@ namespace DriverCore.Tests
         [Test]
         public void MoveDriver_ToOwnCell_ReturnsTrueAndKeepsCoordinates() 
         {
-            IDriverMap map = CreateMap(new ManhattanDistance());
+            IDriverMap map = CreateBruteMap(new ManhattanDistance());
             map.Clear();
             map.AddDriver(1, 2, 3);
 
@@ -122,7 +123,7 @@ namespace DriverCore.Tests
         [Test]
         public void MoveDriver_ToOccupiedCell_ReturnsFalseAndDoesNotMove() 
         {
-            IDriverMap map = CreateMap(new ManhattanDistance());
+            IDriverMap map = CreateBruteMap(new ManhattanDistance());
             map.Clear();
             map.AddDriver(1, 1, 1);
             map.AddDriver(2, 5, 5);
@@ -133,6 +134,48 @@ namespace DriverCore.Tests
             var result = map.FindNearest(1, 1, 5);
             Assert.AreEqual(2, result.Count);
             Assert.AreEqual(0, result[0].Distance);
+        }
+
+
+        //heap of size k
+        private static IDriverMap CreateHeapMap(IDistanceMetric metric) 
+        {
+            var map = new HeapDriverMap(MapWidth, MapHeight, metric);
+
+            map.AddDriver(1, 1, 6);
+            map.AddDriver(2, 2, 2);
+            map.AddDriver(3, 3, 5);
+            map.AddDriver(4, 5, 1);
+            map.AddDriver(5, 6, 6);
+            map.AddDriver(6, 7, 3);
+            map.AddDriver(7, 0, 0);
+
+            return map;
+        }
+
+        [Test]
+        public void Heap_MatchesBruteForce_OnSeveralScenarios() 
+        {
+            var metrics = new IDistanceMetric[] { new ManhattanDistance(), new EuclideanDistance() };
+            var points = new (int X, int Y)[] { (4, 4), (1, 6) };
+            var counts = new[] { 5, 3 };
+
+            foreach (var metric in metrics) 
+            {
+                foreach (var point in points) 
+                {
+                    foreach (var count in counts) 
+                    {
+                        IDriverMap brute = CreateBruteMap(metric);
+                        IDriverMap heap = CreateHeapMap(metric);
+
+                        int[] expected = brute.FindNearest(point.X, point.Y, count).Select(d => d.Id).ToArray();
+                        int[] actual = heap.FindNearest(point.X, point.Y, count).Select(d => d.Id).ToArray();
+
+                        CollectionAssert.AreEqual(expected, actual, $"расхождение: метрика {metric.Name}, точка ({point.X};{point.Y}), count={count}");
+                    }
+                }
+            }
         }
     }
 }
