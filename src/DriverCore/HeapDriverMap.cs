@@ -82,16 +82,28 @@ namespace DriverCore
             foreach (Driver driver in _drivers.Values) 
             {
                 long distance = _metric.DistanceForCompare(driver.X, driver.Y, x, y);
-                var candidate = new NearestDriver { Id = driver.Id, X = driver.X, Y = driver.Y, Distance = distance };
+                //var candidate = new NearestDriver { Id = driver.Id, X = driver.X, Y = driver.Y, Distance = distance };
 
                 if (heap.Count < count)
                 {
-                    heap.Push(candidate);
+                    heap.Push(new NearestDriver
+                    {
+                        Id = driver.Id,
+                        X = driver.X,
+                        Y = driver.Y,
+                        Distance = distance
+                    });
                 }
-                else if (DriverMaxHeap.KeyLess(candidate, heap.PeekMax())) 
+                else if (DriverMaxHeap.KeyLess(distance, driver.Id, heap.PeekMax())) 
                 {
                     heap.PopMax();
-                    heap.Push(candidate);
+                    heap.Push(new NearestDriver
+                    {
+                        Id = driver.Id,
+                        X = driver.X,
+                        Y = driver.Y,
+                        Distance = distance
+                    });
                 }
             }
 

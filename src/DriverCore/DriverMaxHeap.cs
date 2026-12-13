@@ -50,9 +50,10 @@ namespace DriverCore
             return a.Id > b.Id;
         }
 
-        public static bool KeyLess(NearestDriver a, NearestDriver b) 
+        public static bool KeyLess(long distance, int id, NearestDriver other) 
         {
-            return KeyGreater(b, a);
+            if (distance != other.Distance) return distance < other.Distance;
+            return id < other.Id;
         }
 
         private void SiftUp(int index) 
